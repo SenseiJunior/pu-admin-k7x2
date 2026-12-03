@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#111318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PleinUp Admin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111318'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%E2%9B%BD%3C/text%3E%3C/svg%3E">
+<title>PleinUp Admin</title>
+<style>
+:root{--bg:#111318;--card:#1b1e26;--line:#2b2f3a;--txt:#f1f3f7;--mut:#9aa1b2;--brand:#8b7bff;--ok:#2fbf71;--ko:#ef5350;--warn:#f5b942}
+@media (prefers-color-scheme:light){:root{--bg:#f4f5f8;--card:#fff;--line:#e1e4ec;--txt:#161922;--mut:#667085;--brand:#6a58f0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto}
+h1{font-size:22px;margin:22px 0 4px}h2{font-size:17px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+input{width:100%;padding:13px 14px;margin:6px 0;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:var(--brand);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+button.ok{background:var(--ok)}button.ko{background:var(--ko)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tabs{display:flex;gap:6px;margin:14px 0;overflow-x:auto}
+.tabs button{background:var(--card);color:var(--mut);border:1px solid var(--line);white-space:nowrap}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--line)}
+.pill.libre{background:rgba(47,191,113,.2);color:var(--ok)}.pill.utilisé{background:rgba(139,123,255,.2);color:var(--brand)}.pill.annulé{background:rgba(239,83,80,.2);color:var(--ko)}
+.code{font:700 20px ui-monospace,Consolas,monospace;letter-spacing:2px}
+a{color:var(--brand)}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:728px;margin:0 auto;background:var(--txt);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:700;display:none;z-index:9}
+.hide{display:none!important}
+img.qr{width:200px;height:200px;background:#fff;border-radius:12px;padding:8px;display:block;margin:8px auto}
+</style>
+</head>
+<body>
+<main>
+  <h1>⛽ PleinUp · Admin</h1>
+  <div class="mut" id="who">Espace privé</div>
+
+  <section id="v-login" class="card hide">
+    <h2>Connexion</h2>
+    <input id="email" type="email" autocomplete="username" placeholder="E-mail">
+    <input id="pass" type="password" autocomplete="current-password" placeholder="Mot de passe">
+    <div class="row"><button id="b-login">Se connecter</button></div>
+    <p class="mut">Ensuite, on te demandera ton code à 6 chiffres (application d'authentification).</p>
+  </section>
+
+  <section id="v-enroll" class="card hide">
+    <h2>Première fois : active la double sécurité</h2>
+    <p class="mut">Ouvre une application d'authentification (Google Authenticator, Microsoft Authenticator, Authy…), choisis « scanner un code » et scanne ceci. Sur ce même téléphone, copie plutôt la clé ci-dessous dans l'application.</p>
+    <img id="qr" class="qr" alt="QR code">
+    <p class="mut" style="word-break:break-all">Clé : <b id="secret"></b></p>
+    <input id="enc" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres">
+    <div class="row"><button id="b-enroll">Activer</button><button class="ghost" id="b-out1">Annuler</button></div>
+  </section>
+
+  <section id="v-mfa" class="card hide">
+    <h2>Code de sécurité</h2>
+    <p class="mut">Entre le code à 6 chiffres de ton application d'authentification.</p>
+    <input id="mfac" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Code à 6 chiffres">
+    <div class="row"><button id="b-mfa">Valider</button><button class="ghost" id="b-out2">Annuler</button></div>
+  </section>
+
+  <section id="v-app" class="hide">
+    <div class="stats">
+      <div class="stat"><b id="s-pending">–</b><span class="mut">demandes</span></div>
+      <div class="stat"><b id="s-partners">–</b><span class="mut">partenaires</span></div>
+      <div class="stat"><b id="s-stations">–</b><span class="mut">stations</span></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-t="pending" class="on">📥 Demandes</button>
+      <button data-t="codes">🔑 Codes</button>
+      <button data-t="staff">👥 Équipe</button>
+      <button data-t="log">📜 Journal</button>
+    </div>
+    <div id="t-pending"></div>
+    <div id="t-codes" class="hide">
+      <div class="card"><input id="q" placeholder="Chercher une station (nom, ville, adresse)" autocomplete="off"><div class="mut">Tape au moins 2 lettres.</div></div>
+      <div id="codes"></div>
+    </div>
+    <div id="t-staff" class="hide"></div>
+    <div id="t-log" class="hide"></div>
+    <div class="row" style="margin-top:20px"><button class="ghost" id="b-refresh">↻ Actualiser</button><button class="ghost" id="b-out3">Se déconnecter</button></div>
+  </section>
+</main>
+<div id="msg"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SB_URL = 'https://uouzomppuqbznwayquar.supabase.co', SB_KEY = 'sb_publishable_Me-5GA8AfR9zmzzSS8CzBw_sove1fk9';
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const views = ['login', 'enroll', 'mfa', 'app'];
+const show = (v) => views.forEach((x) => $('v-' + x).classList.toggle('hide', x !== v));
+let toastT; const toast = (t) => { const m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => (m.style.display = 'none'), 3500); };
+const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; };
+const dateFr = (d) => new Date(d).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+// Déconnexion automatique après 10 minutes sans rien toucher
+let idle; const bump = () => { clearTimeout(idle); idle = setTimeout(() => out('Déconnecté (inactivité).'), 10 * 60 * 1000); };
+['click', 'keydown', 'touchstart'].forEach((e) => document.addEventListener(e, bump, { passive: true }));
+async function out(m) { try { await sb.auth.signOut(); } catch (e) {} clearTimeout(idle); $('who').textContent = 'Espace privé'; show('login'); if (m) toast(m); }
+
+async function route() {
+  const { data: s } = await sb.auth.getSession();
+  if (!s.session) return show('login');
+  const { data: a } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (a.currentLevel === 'aal2') return enter();
+  if (a.nextLevel === 'aal2') return show('mfa');
+  // pas encore de double sécurité : on vérifie d'abord que ce compte est bien admin
+  try { const me = await rpc('adm_me'); if (!me.admin) { await out('Accès refusé.'); return; } } catch (e) { await out('Accès refusé.'); return; }
+  const f = await sb.auth.mfa.listFactors();
+  for (const x of (f.data && f.data.all) || []) if (x.status === 'unverified') await sb.auth.mfa.unenroll({ factorId: x.id });
+  const en = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'PleinUp ' + Date.now() });
+  if (en.error) { toast('Erreur : ' + en.error.message); return show('login'); }
+  window._factor = en.data.id; $('qr').src = en.data.totp.qr_code; $('secret').textContent = en.data.totp.secret;
+  show('enroll');
+}
+
+async function enter() {
+  let me; try { me = await rpc('adm_me'); } catch (e) { me = {}; }
+  if (!me.admin || !me.aal2) return out('Accès refusé.');
+  const u = (await sb.auth.getUser()).data.user; $('who').textContent = 'Connecté : ' + (u ? u.email : '');
+  show('app'); bump(); refresh();
+}
+
+$('b-login').onclick = async () => {
+  const b = $('b-login'); b.disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
+  b.disabled = false; $('pass').value = '';
+  if (error) return toast('E-mail ou mot de passe incorrect.');
+  route();
+};
+$('b-enroll').onclick = async () => {
+  const c = await sb.auth.mfa.challengeAndVerify({ factorId: window._factor, code: $('enc').value.trim() });
+  $('enc').value = ''; if (c.error) return toast('Code incorrect, réessaie.'); toast('Double sécurité activée ✅'); route();
+};
+$('b-mfa').onclick = async () => {
+  const f = await sb.auth.mfa.listFactors(); const t = f.data && f.data.totp && f.data.totp[0];
+  if (!t) return route();
+  const c = await sb.auth.mfa.challengeAndVerify({ factorId: t.id, code: $('mfac').value.trim() });
+  $('mfac').value = ''; if (c.error) return toast('Code incorrect, réessaie.'); route();
+};
+['b-out1', 'b-out2', 'b-out3'].forEach((id) => ($(id).onclick = () => out()));
+$('b-refresh').onclick = () => refresh();
+$('tabs').onclick = (e) => { const t = e.target.dataset && e.target.dataset.t; if (!t) return; [...$('tabs').children].forEach((x) => x.classList.toggle('on', x === e.target)); ['pending', 'codes', 'staff', 'log'].forEach((x) => $('t-' + x).classList.toggle('hide', x !== t)); refresh(); };
+const tab = () => [...$('tabs').children].find((x) => x.classList.contains('on')).dataset.t;
+
+async function refresh() {
+  try {
+    const st = await rpc('adm_stats'); $('s-pending').textContent = st.pending; $('s-partners').textContent = st.partners; $('s-stations').textContent = st.stations;
+    const t = tab();
+    if (t === 'pending') await loadPending(); if (t === 'staff') await loadStaff(); if (t === 'log') await loadLog(); if (t === 'codes') await searchCodes();
+  } catch (e) { toast(String(e.message || e).includes('forbidden') ? 'Session expirée, reconnecte-toi.' : 'Erreur : ' + (e.message || e)); if (String(e.message || '').includes('forbidden')) out(); }
+}
+
+async function loadPending() {
+  const rows = await rpc('adm_pending'); const box = $('t-pending');
+  if (!rows.length) { box.innerHTML = '<div class="card mut">Aucune demande en attente. 🎉</div>'; return; }
+  box.innerHTML = rows.map((r) => `<div class="card">
+    <h2>${esc(r.station)}</h2><div class="mut">${esc(r.address || '')} · ${esc(r.city || '')}</div>
+    <p><b>${esc(r.contact)}</b> · <a href="tel:${esc(String(r.phone).replace(/[^0-9+]/g, ''))}">${esc(r.phone)}</a><br>${esc(r.email || '')}<br>
+    SIRET ${esc(r.siret)} · <a target="_blank" rel="noopener noreferrer" href="https://annuaire-entreprises.data.gouv.fr/etablissement/${encodeURIComponent(r.siret)}">vérifier</a><br>
+    <span class="mut">Demande du ${dateFr(r.created_at)}</span></p>
+    <div class="row"><button class="ok" data-a="yes" data-id="${r.request}">✅ Valider</button><button class="ko" data-a="no" data-id="${r.request}">✖ Refuser</button></div></div>`).join('');
+}
+$('t-pending').onclick = async (e) => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const yes = b.dataset.a === 'yes';
+  if (!confirm(yes ? 'Valider cette station ? Elle deviendra « partenaire ».' : 'Refuser cette demande ? Le code sera annulé.')) return;
+  try { toast(await rpc('adm_decide', { p_request: Number(b.dataset.id), p_approve: yes })); } catch (er) { toast('Erreur : ' + er.message); }
+  refresh();
+};
+
+let qT; $('q').oninput = () => { clearTimeout(qT); qT = setTimeout(searchCodes, 300); };
+async function searchCodes() {
+  const q = $('q').value.trim(); if (q.length < 2) { $('codes').innerHTML = ''; return; }
+  const rows = await rpc('adm_search', { p_q: q });
+  $('codes').innerHTML = rows.length ? rows.map((r) => `<div class="card">
+    <h2>${esc(r.name)} ${r.is_partner ? '<span class="pill libre">partenaire</span>' : ''}</h2><div class="mut">${esc(r.address || '')} · ${esc(r.city || '')}</div>
+    ${r.code ? `<p><span class="code">${esc(r.code)}</span> <span class="pill ${esc(r.etat)}">${esc(r.etat)}</span></p>` : '<p class="mut">Pas encore de code.</p>'}
+    <div class="row">${r.code && r.etat === 'libre' ? `<button data-copy="${esc(r.code)}" data-name="${esc(r.name)}">📋 Copier le message</button>` : ''}
+    <button class="ghost" data-new="${r.station_id}">🔁 ${r.code ? 'Nouveau code' : 'Créer un code'}</button></div></div>`).join('') : '<div class="card mut">Aucune station trouvée.</div>';
+}
+$('codes').onclick = async (e) => {
+  const c = e.target.closest('button[data-copy]'), n = e.target.closest('button[data-new]');
+  if (c) {
+    const txt = `Bonjour, voici votre code d'accès PleinUp pour la station ${c.dataset.name} : ${c.dataset.copy}\nDans l'application : Réglages, puis touchez 7 fois rapidement la version. Le code ne fonctionne qu'une fois.`;
+    try { await navigator.clipboard.writeText(txt); toast('Message copié ✅'); } catch (er) { prompt('Copie ce message :', txt); }
+  }
+  if (n) {
+    if (!confirm('Créer un nouveau code ? L\'ancien code libre sera annulé.')) return;
+    try { await rpc('adm_code', { p_station: Number(n.dataset.new), p_days: 30 }); toast('Nouveau code créé (valable 30 jours).'); } catch (er) { toast('Erreur : ' + er.message); }
+    searchCodes();
+  }
+};
+
+async function loadStaff() {
+  const rows = await rpc('adm_staff'); const box = $('t-staff');
+  box.innerHTML = rows.length ? rows.map((r) => `<div class="card"><h2>${esc(r.station)}</h2><div class="mut">${esc(r.city || '')}</div><p>${esc(r.email)}<br><span class="mut">depuis le ${dateFr(r.approved_at)}</span></p>
+    <button class="ko" data-u="${esc(r.user_id)}">Retirer l'accès</button></div>`).join('') : '<div class="card mut">Aucun compte de station pour l\'instant.</div>';
+}
+$('t-staff').onclick = async (e) => {
+  const b = e.target.closest('button[data-u]'); if (!b) return;
+  if (!confirm('Retirer l\'accès de ce compte ? Si personne d\'autre n\'est sur la station, elle repasse « pas encore partenaire ».')) return;
+  try { toast(await rpc('adm_revoke', { p_user: b.dataset.u })); } catch (er) { toast('Erreur : ' + er.message); }
+  refresh();
+};
+
+async function loadLog() {
+  const rows = await rpc('adm_log'); const names = { approved: '✅ validée', rejected: '✖ refusée', revoked: '⛔ accès retiré', request: '📥 demande', admin_code: '🔑 code créé', admin_decide: '🧾 décision', admin_revoke: '⛔ retrait' };
+  $('t-log').innerHTML = rows.length ? '<div class="card">' + rows.map((r) => `<div style="padding:6px 0;border-bottom:1px solid var(--line)">${dateFr(r.at)} · ${names[r.action] || esc(r.action)} <span class="mut">${esc(r.station || '')}</span></div>`).join('') + '</div>' : '<div class="card mut">Rien pour l\'instant.</div>';
+}
+
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') show('login'); });
+route();
+</script>
+</body>
+</html>
