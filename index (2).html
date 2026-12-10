@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PleinUp Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111318'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%E2%9B%BD%3C/text%3E%3C/svg%3E">
+<title>PleinUp Admin</title>
+<style>
+:root{
+  --bg:#0f1117;--bg2:#151823;--card:#1a1e2b;--card2:#202537;--line:#2a3042;--txt:#eef0f6;--mut:#99a0b5;
+  --brand:#8b7bff;--brand2:#6d5df0;--ok:#2fbf71;--ko:#ef5350;--warn:#f5b942;--info:#4aa3ff;
+  --sh:0 8px 30px rgba(0,0,0,.35);--r:16px;--side:248px
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#f3f4f8;--bg2:#eceef5;--card:#fff;--card2:#f6f7fb;--line:#e1e4ee;--txt:#161922;--mut:#667085;
+  --brand:#6a58f0;--brand2:#5646dc;--sh:0 8px 30px rgba(20,24,40,.12)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+h1{font-size:26px;margin:0;letter-spacing:-.4px}h2{font-size:15px;margin:0}h3{font-size:12px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}
+.mut{color:var(--mut)}.small{font-size:13px}.hide{display:none!important}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+
+/* ---------- boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--brand);color:#fff;cursor:pointer;transition:.15s;min-height:42px}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}.btn.ghost:hover{background:var(--card2)}
+.btn.ok{background:var(--ok)}.btn.ko{background:var(--ko)}.btn.warn{background:var(--warn);color:#2b1d00}.btn.sm{min-height:34px;padding:6px 12px;font-size:13px;border-radius:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;align-content:flex-start}.grow{flex:1}
+
+/* ---------- champs ---------- */
+.field,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);outline:none;transition:.15s}
+.field:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(139,123,255,.2)}
+textarea{resize:vertical;min-height:84px}
+.search{position:relative}.search span{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.6}.search .field{padding-left:42px}
+
+/* ---------- cartes ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px}
+.card.hl{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer;transition:.15s;text-align:left;width:100%}
+.kpi:hover{border-color:var(--brand);transform:translateY(-1px)}
+.kpi .n{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1.1}.kpi .l{color:var(--mut);font-size:13px;margin-top:2px}
+.kpi .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);margin-bottom:8px;font-size:18px}
+.bar{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--ok))}
+
+/* ---------- pastilles ---------- */
+.pill{align-self:center;line-height:1.6;max-height:28px;font-size:12px!important;font-family:inherit!important;display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--card2);color:var(--mut);white-space:nowrap}
+.pill.ok{background:rgba(47,191,113,.16);color:var(--ok)}.pill.ko{background:rgba(239,83,80,.16);color:var(--ko)}.pill.warn{background:rgba(245,185,66,.18);color:var(--warn)}.pill.brand{background:rgba(139,123,255,.18);color:var(--brand)}.pill.info{background:rgba(74,163,255,.16);color:var(--info)}
+.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;background:linear-gradient(135deg,var(--brand),var(--brand2))}
+.item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;cursor:pointer;transition:.12s}
+.item:hover{background:var(--card2)}.item+.item{border-top:1px solid var(--line)}
+.item .t{font-weight:700}.item .s{color:var(--mut);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;color:var(--mut);transition:.12s}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.code{font:800 18px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:2px}
+.empty{text-align:center;color:var(--mut);padding:36px 16px}.empty b{display:block;font-size:34px;margin-bottom:6px}
+.sk{border-radius:var(--r);height:76px;margin-bottom:12px;background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* ---------- structure ---------- */
+#app{display:flex;min-height:100vh}
+aside{width:var(--side);background:var(--bg2);border-right:1px solid var(--line);padding:20px 14px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;gap:4px;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;padding:4px 10px 18px}
+.brand .pill{align-self:center;font-size:11px;padding:2px 9px}
+.brand i{font-style:normal;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),var(--brand2))}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;border:0;background:transparent;color:var(--mut);font-weight:700;cursor:pointer;width:100%;text-align:left}
+.nav:hover{background:var(--card2);color:var(--txt)}.nav.on{background:rgba(139,123,255,.16);color:var(--brand)}
+.nav .b{margin-left:auto;background:var(--ko);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px}
+.side-foot{margin-top:auto;padding:12px;border-top:1px solid var(--line)}
+main{margin-left:var(--side);flex:1;min-width:0;padding:28px 32px 60px;max-width:1100px;width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.tabs-m{display:none}
+@media (max-width:820px){
+  aside{display:none}
+  main{margin:0;padding:18px 16px calc(96px + env(safe-area-inset-bottom));padding-top:calc(18px + env(safe-area-inset-top))}
+  h1{font-size:22px}.g3,.g2{grid-template-columns:1fr}
+  .tabs-m{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+  .tabs-m button{flex:1;border:0;background:transparent;color:var(--mut);padding:6px 2px;border-radius:12px;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+  .tabs-m button b{font-size:20px;font-weight:400}.tabs-m button.on{color:var(--brand)}
+  .tabs-m .b{position:absolute;top:0;right:22%;background:var(--ko);color:#fff;border-radius:99px;font-size:10px;padding:0 6px}
+}
+
+/* ---------- connexion ---------- */
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth .box{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--sh)}
+.auth .logo{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,var(--brand),var(--brand2));margin-bottom:12px}
+.auth .field{margin:6px 0}
+img.qr{width:200px;height:200px;background:#fff;border-radius:12px;padding:8px;display:block;margin:10px auto}
+
+/* ---------- fenêtres ---------- */
+.ov{position:fixed;inset:0;background:rgba(5,7,12,.62);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;animation:fi .15s}
+@keyframes fi{from{opacity:0}}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:100%;max-width:440px;box-shadow:var(--sh);animation:up .18s}
+@keyframes up{from{transform:translateY(12px);opacity:.4}}
+.modal h2{font-size:18px;margin-bottom:6px}.modal .row{margin-top:16px;justify-content:flex-end}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:40;overflow:auto;padding:20px 20px 60px;box-shadow:var(--sh);animation:dr .2s}
+@keyframes dr{from{transform:translateX(30px);opacity:.3}}
+.drawer-bg{position:fixed;inset:0;background:rgba(5,7,12,.5);z-index:39}
+.dh{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--txt);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:99;display:none;max-width:92%;box-shadow:var(--sh)}
+@media (max-width:820px){#toast{bottom:calc(86px + env(safe-area-inset-bottom))}}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}.kv:last-child{border:0}.kv span:first-child{color:var(--mut)}
+.msg{background:var(--card2);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="v-login" class="auth hide"><div class="box">
+  <div class="logo">⛽</div><h1>PleinUp Admin</h1><p class="mut">Espace privé. Connecte-toi avec ton compte PleinUp.</p>
+  <input id="email" class="field" type="email" autocomplete="username" placeholder="E-mail">
+  <input id="pass" class="field" type="password" autocomplete="current-password" placeholder="Mot de passe">
+  <div class="row" style="margin-top:10px"><button class="btn grow" id="b-login">Se connecter</button></div>
+  <p class="mut small">Ensuite, on te demandera ton code à 6 chiffres.</p>
+</div></div>
+
+<div id="v-enroll" class="auth hide"><div class="box">
+  <h1>🔐 Double sécurité</h1>
+  <p class="mut">Première fois : scanne ce QR code avec une application d'authentification (ou, sur iPhone, l'app Mots de passe). Sur le même téléphone, copie plutôt la clé.</p>
+  <img id="qr" class="qr" alt="QR code">
+  <p class="mut small" style="word-break:break-all">Clé : <b id="secret"></b></p>
+  <input id="enc" class="field" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres">
+  <div class="row" style="margin-top:10px"><button class="btn grow" id="b-enroll">Activer</button><button class="btn ghost" id="b-out1">Annuler</button></div>
+</div></div>
+
+<div id="v-mfa" class="auth hide"><div class="box">
+  <h1>🔐 Code de sécurité</h1><p class="mut">Entre le code à 6 chiffres de ton application.</p>
+  <input id="mfac" class="field" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Code à 6 chiffres">
+  <div class="row" style="margin-top:10px"><button class="btn grow" id="b-mfa">Valider</button><button class="btn ghost" id="b-out2">Annuler</button></div>
+</div></div>
+
+<div id="app" class="hide">
+  <aside id="side"></aside>
+  <main><div id="main"></div></main>
+  <nav class="tabs-m" id="tabs-m"></nav>
+</div>
+<div id="layer"></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SB_URL = 'https://uouzomppuqbznwayquar.supabase.co', SB_KEY = 'sb_publishable_Me-5GA8AfR9zmzzSS8CzBw_sove1fk9';
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; };
+const SERVICES = { lavage: '🚿 Lavage', lavage_hp: '💦 Lavage haute pression', aspirateur: '🧹 Aspirateur', gonflage: '🛞 Gonflage', adblue: '💧 AdBlue', huile: '🛢️ Huile et lave-glace', atelier: '🔧 Atelier', location: '🚐 Location', poids_lourds: '🚛 Poids lourds', boutique: '🛒 Boutique', cafe: '☕ Café / snack', boulangerie: '🥖 Pain', restauration: '🍔 Restauration', toilettes: '🚻 Toilettes', presse: '📰 Presse / tabac', gaz: '🔥 Gaz', laverie: '🧺 Laverie', colis: '📦 Point relais', distributeur: '🏧 Distributeur', automate: '💳 Automate 24h/24', pmr: '♿ Accès PMR', wifi: '📶 Wi-Fi' };
+const FUELS = { gazole: 'Gazole', excellium: 'Excellium', sp95: 'SP95-E10', sp98: 'SP98' };
+const ACTIONS = { approved: ['✅', 'Station validée'], rejected: ['✖️', 'Demande refusée'], revoked: ['⛔', 'Accès retiré'], request: ['📥', 'Nouvelle demande'], admin_code: ['🔑', 'Code créé'], admin_decide: ['🧾', 'Décision prise'], admin_revoke: ['⛔', 'Retrait d\'accès'], admin_note: ['📝', 'Note enregistrée'], admin_message: ['✉️', 'Message envoyé'], admin_broadcast: ['📣', 'Annonce envoyée'], admin_suspend: ['⏸️', 'Compte mis en pause'], admin_unsuspend: ['▶️', 'Compte réactivé'] };
+const initials = (s) => (String(s || '?').replace(/[^A-Za-zÀ-ÿ0-9 ]/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || '⛽').toUpperCase();
+const rel = (d) => { const m = Math.round((Date.now() - new Date(d).getTime()) / 60000); if (m < 1) return 'à l\'instant'; if (m < 60) return 'il y a ' + m + ' min'; if (m < 1440) return 'il y a ' + Math.round(m / 60) + ' h'; if (m < 10080) return 'il y a ' + Math.round(m / 1440) + ' j'; return new Date(d).toLocaleDateString('fr-FR'); };
+let toastT; const toast = (t) => { const m = $('toast'); m.textContent = t; m.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => (m.style.display = 'none'), 3200); };
+const errTxt = (e) => { const m = String((e && e.message) || e || ''); return /forbidden/.test(m) ? 'Session expirée, reconnecte-toi.' : /bad_input/.test(m) ? 'Texte vide ou trop long.' : /not_found/.test(m) ? 'Station introuvable.' : 'Erreur : ' + m; };
+const fail = (e) => { toast(errTxt(e)); if (/forbidden/.test(String((e && e.message) || ''))) out(); };
+
+/* ---------- fenêtre de confirmation (TOUJOURS avant une action) ---------- */
+function ask(o) {
+  return new Promise((resolve) => {
+    const id = 'm' + Date.now();
+    const inp = o.input ? (o.input.multi
+      ? `<textarea id="${id}i" maxlength="${o.input.max || 500}" placeholder="${esc(o.input.ph || '')}" style="margin-top:12px">${esc(o.input.value || '')}</textarea><div class="mut small" id="${id}c" style="text-align:right"></div>`
+      : `<input id="${id}i" class="field" maxlength="${o.input.max || 200}" placeholder="${esc(o.input.ph || '')}" style="margin-top:12px" value="${esc(o.input.value || '')}">`) : '';
+    const el = document.createElement('div'); el.className = 'ov';
+    el.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h2>${esc(o.title)}</h2><div class="mut">${o.body || ''}</div>${inp}
+      <div class="row"><button class="btn ghost" data-r="0">Annuler</button><button class="btn ${o.danger ? 'ko' : (o.tone || '')}" data-r="1" id="${id}ok">${esc(o.ok || 'Confirmer')}</button></div></div>`;
+    document.body.appendChild(el);
+    const field = el.querySelector('#' + id + 'i');
+    const upd = () => { if (!field) return; const n = field.value.trim().length; const c = el.querySelector('#' + id + 'c'); if (c) c.textContent = field.value.length + ' / ' + (o.input.max || 500); el.querySelector('#' + id + 'ok').disabled = !!(o.input.required && n < 1); };
+    if (field) { field.addEventListener('input', upd); upd(); setTimeout(() => field.focus(), 50); }
+    const done = (v) => { document.removeEventListener('keydown', key); el.remove(); resolve(v ? { ok: true, value: field ? field.value.trim() : '' } : { ok: false }); };
+    const key = (e) => { if (e.key === 'Escape') done(false); };
+    document.addEventListener('keydown', key);
+    el.addEventListener('click', (e) => { if (e.target === el) done(false); const b = e.target.closest('button[data-r]'); if (b) done(b.dataset.r === '1'); });
+  });
+}
+
+/* ---------- connexion & double sécurité ---------- */
+const views = ['login', 'enroll', 'mfa'];
+const showAuth = (v) => { $('app').classList.add('hide'); views.forEach((x) => $('v-' + x).classList.toggle('hide', x !== v)); };
+let idle; const bump = () => { clearTimeout(idle); idle = setTimeout(() => out('Déconnecté (inactivité).'), 10 * 60 * 1000); };
+['click', 'keydown', 'touchstart'].forEach((e) => document.addEventListener(e, bump, { passive: true }));
+async function out(m) { try { await sb.auth.signOut(); } catch (e) {} clearTimeout(idle); $('layer').innerHTML = ''; showAuth('login'); if (m) toast(m); }
+
+async function route() {
+  const { data: s } = await sb.auth.getSession();
+  if (!s.session) return showAuth('login');
+  const { data: a } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (a.currentLevel === 'aal2') return enter();
+  if (a.nextLevel === 'aal2') return showAuth('mfa');
+  try { const me = await rpc('adm_me'); if (!me.admin) { await out('Accès refusé.'); return; } } catch (e) { await out('Accès refusé.'); return; }
+  const f = await sb.auth.mfa.listFactors();
+  for (const x of (f.data && f.data.all) || []) if (x.status === 'unverified') await sb.auth.mfa.unenroll({ factorId: x.id });
+  const en = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'PleinUp ' + Date.now() });
+  if (en.error) { toast('Erreur : ' + en.error.message); return showAuth('login'); }
+  window._factor = en.data.id; $('qr').src = en.data.totp.qr_code; $('secret').textContent = en.data.totp.secret; showAuth('enroll');
+}
+$('b-login').onclick = async () => {
+  const b = $('b-login'); b.disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
+  b.disabled = false; $('pass').value = '';
+  if (error) return toast('E-mail ou mot de passe incorrect.');
+  route();
+};
+$('b-enroll').onclick = async () => { const c = await sb.auth.mfa.challengeAndVerify({ factorId: window._factor, code: $('enc').value.trim() }); $('enc').value = ''; if (c.error) return toast('Code incorrect, réessaie.'); toast('Double sécurité activée ✅'); route(); };
+$('b-mfa').onclick = async () => { const f = await sb.auth.mfa.listFactors(); const t = f.data && f.data.totp && f.data.totp[0]; if (!t) return route(); const c = await sb.auth.mfa.challengeAndVerify({ factorId: t.id, code: $('mfac').value.trim() }); $('mfac').value = ''; if (c.error) return toast('Code incorrect, réessaie.'); route(); };
+['b-out1', 'b-out2'].forEach((id) => ($(id).onclick = () => out()));
+$('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('b-login').click(); });
+$('mfac').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('b-mfa').click(); });
+$('enc').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('b-enroll').click(); });
+
+/* ---------- application ---------- */
+const NAV = [['home', '📊', 'Accueil'], ['pending', '📥', 'Demandes'], ['stations', '⛽', 'Stations'], ['team', '👥', 'Équipe'], ['codes', '🔑', 'Codes'], ['news', '📣', 'Annonces'], ['log', '📜', 'Journal']];
+const MOBILE = ['home', 'pending', 'stations', 'team', 'more'];
+let S = { view: 'home', dash: null, me: '', filter: 'all', city: '', q: '', cities: [] };
+
+async function enter() {
+  let me; try { me = await rpc('adm_me'); } catch (e) { me = {}; }
+  if (!me.admin || !me.aal2) return out('Accès refusé.');
+  const u = (await sb.auth.getUser()).data.user; S.me = u ? u.email : '';
+  views.forEach((x) => $('v-' + x).classList.add('hide')); $('app').classList.remove('hide'); bump();
+  go('home');
+}
+function chrome() {
+  const p = S.dash ? S.dash.pending : 0;
+  $('side').innerHTML = `<div class="brand"><i>⛽</i>PleinUp<span class="pill brand" style="margin-left:auto">Admin</span></div>` +
+    NAV.map((n) => `<button class="nav ${S.view === n[0] ? 'on' : ''}" data-go="${n[0]}"><span>${n[1]}</span>${n[2]}${n[0] === 'pending' && p ? `<span class="b">${p}</span>` : ''}</button>`).join('') +
+    `<div class="side-foot"><div class="mut small" style="word-break:break-all">${esc(S.me)}</div><button class="btn ghost sm" id="b-out3" style="margin-top:8px;width:100%">Se déconnecter</button></div>`;
+  $('tabs-m').innerHTML = MOBILE.map((k) => { const n = NAV.find((x) => x[0] === k) || ['more', '⋯', 'Plus']; const on = S.view === k || (k === 'more' && ['codes', 'news', 'log'].includes(S.view)); return `<button class="${on ? 'on' : ''}" data-go="${k}"><b>${n[1]}</b>${n[2]}${k === 'pending' && p ? `<span class="b">${p}</span>` : ''}</button>`; }).join('');
+}
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]'); if (g) { const kf = e.target.closest('.kpi[data-f]'); if (kf) S.filter = kf.dataset.f; return go(g.dataset.go); }
+  if (e.target.closest('#b-out3')) return doLogout();
+});
+async function doLogout() { const r = await ask({ title: 'Se déconnecter ?', body: 'Tu devras te reconnecter avec ton code à 6 chiffres.', ok: 'Se déconnecter' }); if (r.ok) out(); }
+
+async function go(v) {
+  if (v === 'more') return moreMenu();
+  S.view = v; closeDrawer(); chrome(); window.scrollTo(0, 0);
+  const m = $('main'); m.innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  try { await VIEWS[v](m); } catch (e) { m.innerHTML = '<div class="empty"><b>😬</b>Impossible de charger.</div>'; fail(e); }
+}
+async function moreMenu() {
+  const el = document.createElement('div'); el.className = 'ov';
+  el.innerHTML = `<div class="modal"><h2>Plus</h2><div class="grid" style="margin-top:12px">${['codes', 'news', 'log'].map((k) => { const n = NAV.find((x) => x[0] === k); return `<button class="btn ghost" data-m="${k}" style="justify-content:flex-start">${n[1]} ${n[2]}</button>`; }).join('')}<button class="btn ghost" data-m="out" style="justify-content:flex-start">🚪 Se déconnecter</button></div></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (e.target === el || b) { el.remove(); if (b) b.dataset.m === 'out' ? doLogout() : go(b.dataset.m); } });
+}
+async function loadDash() { S.dash = await rpc('adm_dash'); chrome(); return S.dash; }
+const head = (t, sub, right) => `<div class="top"><div><h1>${t}</h1>${sub ? `<div class="mut">${sub}</div>` : ''}</div><div class="row">${right || ''}<button class="btn ghost sm" data-act="refresh">↻ Actualiser</button></div></div>`;
+document.addEventListener('click', (e) => { const a = e.target.closest('[data-act="refresh"]'); if (a) go(S.view); });
+
+/* ---- vues ---- */
+const VIEWS = {
+  async home(m) {
+    const [d, log] = await Promise.all([loadDash(), rpc('adm_log')]);
+    const pct = d.stations ? Math.round((d.partners / d.stations) * 100) : 0;
+    const h = new Date().getHours();
+    m.innerHTML = head((h < 6 || h >= 18 ? 'Bonsoir' : 'Bonjour') + ' Junior 👋', 'Voici où en est PleinUp.') + `
+      ${d.pending ? `<div class="card hl"><div class="row"><div class="grow"><h2>📥 ${d.pending} demande${d.pending > 1 ? 's' : ''} à traiter</h2><div class="mut small">Des stations attendent ta réponse.</div></div><button class="btn" data-go="pending">Voir</button></div></div>` : ''}
+      <div class="grid g4" style="margin-bottom:12px">
+        <button class="kpi" data-go="pending"><div class="ic">📥</div><div class="n">${d.pending}</div><div class="l">Demandes en attente</div></button>
+        <button class="kpi" data-go="stations" data-f="partner"><div class="ic">🤝</div><div class="n">${d.partners}<span class="mut small"> / ${d.stations}</span></div><div class="l">Stations partenaires</div><div class="bar"><i style="width:${pct}%"></i></div></button>
+        <button class="kpi" data-go="team"><div class="ic">👥</div><div class="n">${d.staff}</div><div class="l">Comptes actifs${d.suspended ? ` · ${d.suspended} en pause` : ''}</div></button>
+        <button class="kpi" data-go="stations"><div class="ic">📣</div><div class="n">${d.reports24}</div><div class="l">Signalements (24 h)</div></button>
+      </div>
+      <div class="grid g2">
+        <div class="card"><h3>Signalements les plus actifs (24 h)</h3>${d.top.length ? d.top.map((t) => `<div class="item" data-st="${t.station_id}"><div class="av">${esc(initials(t.name))}</div><div class="grow"><div class="t">${esc(t.name)}</div><div class="s">${esc(t.city || '')}</div></div><span class="pill warn">${t.n}</span></div>`).join('') : '<div class="empty small">Aucun signalement pour l\'instant.</div>'}</div>
+        <div class="card"><h3>Activité récente</h3>${log.slice(0, 6).map(logRow).join('') || '<div class="empty small">Rien pour l\'instant.</div>'}<div style="margin-top:8px"><button class="btn ghost sm" data-go="log">Tout voir</button></div></div>
+      </div>`;
+  },
+
+  async pending(m) {
+    const [d, rows] = await Promise.all([loadDash(), rpc('adm_pending')]);
+    m.innerHTML = head('Demandes', 'Les stations qui veulent rejoindre PleinUp.') + (rows.length ? rows.map((r) => `<div class="card"><div class="row" style="align-items:flex-start"><div class="av">${esc(initials(r.station))}</div><div class="grow"><h2>${esc(r.station)}</h2><div class="mut small">${esc(r.address || '')} · ${esc(r.city || '')}</div></div><span class="pill warn">${rel(r.created_at)}</span></div>
+      <div class="grid g2" style="margin-top:12px"><div><div class="kv"><span>Contact</span><b>${esc(r.contact)}</b></div><div class="kv"><span>Téléphone</span><a href="tel:${esc(String(r.phone).replace(/[^0-9+]/g, ''))}">${esc(r.phone)}</a></div></div>
+      <div><div class="kv"><span>E-mail</span><b style="word-break:break-all">${esc(r.email || '')}</b></div><div class="kv"><span>SIRET</span><a target="_blank" rel="noopener noreferrer" href="https://annuaire-entreprises.data.gouv.fr/etablissement/${encodeURIComponent(r.siret)}">${esc(r.siret)} ↗</a></div></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn ok" data-yes="${r.request}" data-name="${esc(r.station)}">✅ Valider</button><button class="btn ko" data-no="${r.request}" data-name="${esc(r.station)}">✖ Refuser</button></div></div>`).join('') : '<div class="empty"><b>🎉</b>Aucune demande en attente.</div>');
+  },
+
+  async stations(m) {
+    if (!S.cities.length) { try { S.cities = await rpc('adm_cities'); } catch (e) {} }
+    m.innerHTML = head('Stations', 'Cherche par nom, adresse ou ville.') + `
+      <div class="search"><span>🔎</span><input id="q" class="field" placeholder="Ex. Total Gennevilliers, avenue de Paris…" value="${esc(S.q)}" autocomplete="off"></div>
+      <div class="chips" id="flt">${[['all', 'Toutes'], ['partner', '🤝 Partenaires'], ['nonpartner', 'Pas partenaires'], ['pending', '📥 Avec demande']].map((f) => `<button class="chip ${S.filter === f[0] ? 'on' : ''}" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
+      <select id="cty"><option value="">Toutes les villes</option>${S.cities.map((c) => `<option value="${esc(c.city)}" ${S.city === c.city ? 'selected' : ''}>${esc(c.city)} (${c.partners}/${c.total})</option>`).join('')}</select>
+      <div id="res" style="margin-top:12px"></div>`;
+    $('q').oninput = debounce(() => { S.q = $('q').value.trim(); findStations(); }, 280);
+    $('cty').onchange = () => { S.city = $('cty').value; findStations(); };
+    findStations();
+  },
+
+  async team(m) {
+    const [d, rows] = await Promise.all([loadDash(), rpc('adm_staff')]);
+    m.innerHTML = head('Équipe', 'Les comptes qui gèrent une station.') + (rows.length ? `<div class="card">${rows.map((r) => `<div class="item" data-st="${r.station_id}"><div class="av">${esc(initials(r.station))}</div><div class="grow"><div class="t">${esc(r.station)}</div><div class="s">${esc(r.email)} · ${esc(r.city || '')}</div></div>${r.suspended ? '<span class="pill warn">⏸ en pause</span>' : '<span class="pill ok">actif</span>'}</div>`).join('')}</div>` : '<div class="empty"><b>👥</b>Aucun compte de station pour l\'instant.</div>');
+  },
+
+  async codes(m) {
+    if (!S.cities.length) { try { S.cities = await rpc('adm_cities'); } catch (e) {} }
+    m.innerHTML = head('Codes d\'invitation', 'Tous les codes libres d\'une ville, prêts à envoyer.') + `
+      <div class="card"><select id="bc"><option value="">Choisis une ville…</option>${S.cities.map((c) => `<option value="${esc(c.city)}">${esc(c.city)} · ${c.total} station${c.total > 1 ? 's' : ''}</option>`).join('')}</select>
+      <div class="row" style="margin-top:10px"><button class="btn" id="bc-go">Afficher les codes</button></div></div><div id="bc-res"></div>`;
+    $('bc-go').onclick = async () => {
+      const c = $('bc').value; if (!c) return toast('Choisis une ville.');
+      const rows = await rpc('adm_bulk', { p_city: c }).catch((e) => { fail(e); return null; }); if (!rows) return;
+      window._bulk = rows;
+      $('bc-res').innerHTML = rows.length ? `<div class="row" style="margin-bottom:10px"><b class="grow">${rows.length} code${rows.length > 1 ? 's' : ''} libre${rows.length > 1 ? 's' : ''}</b><button class="btn ghost sm" id="bc-copy">📋 Copier le tableau</button><button class="btn ghost sm" id="bc-csv">⬇ Fichier CSV</button></div>
+        <div class="card">${rows.map((r, i) => `<div class="item" style="cursor:default"><div class="av">${esc(initials(r.station))}</div><div class="grow"><div class="t">${esc(r.station)}</div><div class="s">${esc(r.address || '')}</div></div><span class="code">${esc(r.code)}</span><button class="btn ghost sm" data-msg="${i}">✉️</button></div>`).join('')}</div>` : '<div class="empty"><b>🤷</b>Aucun code libre dans cette ville.</div>';
+      const csv = () => 'Station;Adresse;Ville;Code\n' + rows.map((r) => [r.station, r.address, r.city, r.code].map((x) => '"' + String(x || '').replace(/"/g, '""') + '"').join(';')).join('\n');
+      if ($('bc-copy')) { $('bc-copy').onclick = async () => { try { await navigator.clipboard.writeText(csv().replace(/;/g, '\t')); toast('Tableau copié ✅'); } catch (e) { toast('Copie impossible'); } };
+        $('bc-csv').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv()], { type: 'text/csv' })); a.download = 'codes-' + c + '.csv'; a.click(); }; }
+    };
+  },
+
+  async news(m) {
+    const d = await loadDash();
+    m.innerHTML = head('Annonces', 'Un message à toutes les stations actives.') + `<div class="card"><p class="mut small">Il apparaîtra dans l'écran « Ma station » de chaque gérant, avec un bouton « Compris ». Actuellement <b>${d.staff}</b> station${d.staff > 1 ? 's' : ''} active${d.staff > 1 ? 's' : ''}.</p>
+      <textarea id="nb" maxlength="500" placeholder="Ex. Pensez à mettre à jour vos horaires de fin d'année 🎄"></textarea><div class="mut small" id="nc" style="text-align:right">0 / 500</div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="nsend" ${d.staff ? '' : 'disabled'}>📣 Envoyer à tout le monde</button></div></div>`;
+    $('nb').oninput = () => ($('nc').textContent = $('nb').value.length + ' / 500');
+    $('nsend').onclick = async () => {
+      const t = $('nb').value.trim(); if (!t) return toast('Écris un message.');
+      const r = await ask({ title: 'Envoyer à toutes les stations ?', body: `Ce message sera envoyé à <b>${d.staff}</b> station${d.staff > 1 ? 's' : ''} :<div class="msg">${esc(t)}</div>`, ok: 'Envoyer' }); if (!r.ok) return;
+      try { const n = await rpc('adm_broadcast', { p_body: t }); toast('Annonce envoyée à ' + n + ' station' + (n > 1 ? 's' : '') + ' ✅'); $('nb').value = ''; $('nc').textContent = '0 / 500'; } catch (e) { fail(e); }
+    };
+  },
+
+  async log(m) {
+    const rows = await rpc('adm_log');
+    m.innerHTML = head('Journal', 'Les 60 dernières actions.') + `<div class="card">${rows.map(logRow).join('') || '<div class="empty small">Rien pour l\'instant.</div>'}</div>`;
+  },
+};
+const logRow = (r) => { const a = ACTIONS[r.action] || ['•', r.action]; return `<div class="item" style="cursor:default"><div class="av" style="background:var(--card2);color:var(--txt)">${a[0]}</div><div class="grow"><div class="t">${esc(a[1])}</div><div class="s">${esc(r.station || '')}</div></div><span class="mut small">${rel(r.at)}</span></div>`; };
+const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
+
+async function findStations() {
+  const box = $('res'); if (!box) return;
+  if (S.q.length < 2 && S.filter === 'all' && !S.city) { box.innerHTML = '<div class="empty"><b>🔎</b>Tape au moins 2 lettres, ou choisis un filtre ou une ville.</div>'; return; }
+  box.innerHTML = '<div class="sk"></div><div class="sk"></div>';
+  try {
+    const rows = await rpc('adm_find', { p_q: S.q, p_filter: S.filter, p_city: S.city || null });
+    box.innerHTML = rows.length ? `<div class="mut small" style="margin-bottom:6px">${rows.length}${rows.length === 40 ? '+' : ''} résultat${rows.length > 1 ? 's' : ''}</div><div class="card">${rows.map((r) => `<div class="item" data-st="${r.station_id}"><div class="av">${esc(initials(r.name))}</div><div class="grow"><div class="t">${esc(r.name)}</div><div class="s">${esc(r.address || '')} · ${esc(r.city || '')}</div></div>${r.pending ? '<span class="pill warn">📥</span>' : ''}${r.suspended ? '<span class="pill warn">⏸</span>' : ''}${r.is_partner ? '<span class="pill ok">partenaire</span>' : '<span class="pill">—</span>'}</div>`).join('')}</div>` : '<div class="empty"><b>🤷</b>Aucune station trouvée.</div>';
+  } catch (e) { box.innerHTML = ''; fail(e); }
+}
+
+/* ---------- actions (chacune demande une validation) ---------- */
+async function decide(id, name, yes) {
+  const r = await ask(yes
+    ? { title: 'Valider cette station ?', body: `<b>${esc(name)}</b> deviendra « partenaire » et le gérant pourra gérer sa fiche.`, ok: '✅ Valider', tone: 'ok' }
+    : { title: 'Refuser cette demande ?', body: `La demande de <b>${esc(name)}</b> sera refusée et son code annulé.`, ok: 'Refuser', danger: true, input: { ph: 'Raison (facultatif, pour toi)', max: 150 } });
+  if (!r.ok) return false;
+  try { toast(await rpc('adm_decide', { p_request: Number(id), p_approve: yes, p_note: r.value || null })); return true; } catch (e) { fail(e); return false; }
+}
+document.addEventListener('click', async (e) => {
+  const y = e.target.closest('[data-yes]'), n = e.target.closest('[data-no]');
+  if (y || n) { const b = y || n; if (await decide(b.dataset.yes || b.dataset.no, b.dataset.name, !!y)) { if ($('drawer')) { openStation(window._cur); } go(S.view); } return; }
+  const st = e.target.closest('[data-st]'); if (st) return openStation(Number(st.dataset.st));
+  const ch = e.target.closest('#flt .chip'); if (ch) { S.filter = ch.dataset.f; document.querySelectorAll('#flt .chip').forEach((x) => x.classList.toggle('on', x === ch)); findStations(); }
+  const mg = e.target.closest('[data-msg]'); if (mg) { const r = window._bulk[Number(mg.dataset.msg)]; copyInvite(r.station, r.code); }
+});
+async function copyInvite(name, code) {
+  const txt = `Bonjour, voici votre code d'accès PleinUp pour la station ${name} : ${code}\nDans l'application : Réglages, puis touchez 7 fois rapidement la version. Le code ne fonctionne qu'une fois.`;
+  try { await navigator.clipboard.writeText(txt); toast('Message copié ✅'); } catch (er) { prompt('Copie ce message :', txt); }
+}
+
+/* ---------- fiche station ---------- */
+function closeDrawer() { $('layer').innerHTML = ''; window._cur = null; }
+async function openStation(id) {
+  window._cur = id;
+  $('layer').innerHTML = `<div class="drawer-bg" id="dbg"></div><div class="drawer" id="drawer"><div class="sk"></div><div class="sk"></div></div>`;
+  $('dbg').onclick = closeDrawer;
+  let d; try { d = await rpc('adm_station', { p_id: id }); } catch (e) { closeDrawer(); return fail(e); }
+  const s = d.station, fu = s.fuels || {};
+  const fuels = Object.keys(FUELS).filter((k) => fu[k]).map((k) => `<span class="pill ${fu[k].ok === false ? 'ko' : 'ok'}">${FUELS[k]}${fu[k].p ? ' ' + Number(fu[k].p).toFixed(3) + ' €' : ''}${fu[k].ok === false ? ' · rupture' : ''}</span>`).join(' ') || '<span class="mut small">Aucune donnée</span>';
+  const svc = (s.services || []).map((k) => `<span class="pill">${esc(SERVICES[k] || k)}</span>`).join(' ') || '<span class="mut small">Aucun service renseigné</span>';
+  const rep = Object.keys(d.reports || {}).map((k) => `<span class="pill warn">${esc(FUELS[k] || k)} : ${d.reports[k]}</span>`).join(' ') || '<span class="mut small">Aucun signalement dans les dernières 24 h</span>';
+  $('drawer').innerHTML = `
+    <div class="dh"><div class="av" style="width:48px;height:48px">${esc(initials(s.name))}</div><div class="grow"><h1 style="font-size:20px">${esc(s.name)}</h1><div class="mut small">${esc(s.address || '')} · ${esc(s.city || '')}</div><div class="row" style="margin-top:6px">${s.is_partner ? '<span class="pill ok">🤝 partenaire</span>' : '<span class="pill">pas encore partenaire</span>'}${s.is_open === true ? '<span class="pill ok">ouverte</span>' : s.is_open === false ? '<span class="pill ko">fermée</span>' : ''}</div></div><button class="btn ghost sm" id="dx">✕</button></div>
+
+    ${d.pending.map((p) => `<div class="card hl"><h3>Demande en attente</h3><div class="kv"><span>Contact</span><b>${esc(p.contact)}</b></div><div class="kv"><span>Téléphone</span><a href="tel:${esc(String(p.phone).replace(/[^0-9+]/g, ''))}">${esc(p.phone)}</a></div><div class="kv"><span>SIRET</span><a target="_blank" rel="noopener noreferrer" href="https://annuaire-entreprises.data.gouv.fr/etablissement/${encodeURIComponent(p.siret)}">${esc(p.siret)} ↗</a></div>
+      <div class="row" style="margin-top:10px"><button class="btn ok sm" data-yes="${p.request}" data-name="${esc(s.name)}">✅ Valider</button><button class="btn ko sm" data-no="${p.request}" data-name="${esc(s.name)}">✖ Refuser</button></div></div>`).join('')}
+
+    <div class="card"><h3>Carburants</h3><div class="row">${fuels}</div><h3 style="margin-top:14px">Services</h3><div class="row">${svc}</div><h3 style="margin-top:14px">Signalements (24 h)</h3><div class="row">${rep}</div></div>
+
+    <div class="card"><h3>Comptes de la station</h3>${d.staff.length ? d.staff.map((u) => `<div class="kv" style="align-items:center"><span style="color:var(--txt);word-break:break-all">${esc(u.email)}<br><span class="mut small">${u.suspended ? '⏸ en pause' + (u.note ? ' · ' + esc(u.note) : '') : 'actif depuis ' + rel(u.approved_at)}</span></span><span class="row">
+        <button class="btn ghost sm" data-susp="${esc(u.user_id)}" data-on="${u.suspended ? 0 : 1}">${u.suspended ? '▶ Réactiver' : '⏸ Pause'}</button><button class="btn ghost sm" style="color:var(--ko)" data-rev="${esc(u.user_id)}" data-mail="${esc(u.email)}">Retirer</button></span></div>`).join('') : '<div class="mut small">Aucun compte pour l\'instant.</div>'}
+      ${d.code ? `<div class="kv" style="align-items:center;margin-top:6px"><span>Code d'invitation</span><span class="row"><span class="code">${esc(d.code.code)}</span><span class="pill ${d.code.etat === 'libre' ? 'ok' : d.code.etat === 'utilisé' ? 'brand' : 'ko'}">${esc(d.code.etat)}</span></span></div>` : ''}
+      <div class="row" style="margin-top:10px">${d.code && d.code.etat === 'libre' ? `<button class="btn ghost sm" id="dcopy">📋 Copier le message</button>` : ''}<button class="btn ghost sm" id="dnew">🔁 ${d.code ? 'Nouveau code' : 'Créer un code'}</button></div></div>
+
+    <div class="card"><h3>✉️ Écrire à cette station</h3><div class="mut small">Le message s'affiche dans son écran « Ma station ».</div>
+      <textarea id="dmsg" maxlength="500" placeholder="Ex. Bonjour, merci de mettre à jour vos horaires 🙏"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="dsend">Envoyer</button></div>
+      ${d.messages.map((x) => `<div class="msg">${esc(x.body)}<div class="mut small">${rel(x.created_at)} · ${x.read ? '✔ lu' : 'pas encore lu'}</div></div>`).join('')}</div>
+
+    <div class="card"><h3>📝 Note privée (que toi)</h3><textarea id="dnote" maxlength="1000" placeholder="Ex. Gérant sympa, à rappeler lundi.">${esc(d.note)}</textarea><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="dsave">Enregistrer la note</button></div></div>
+
+    <div class="card"><h3>Activité</h3>${d.log.map((l) => { const a = ACTIONS[l.action] || ['•', l.action]; return `<div class="kv"><span style="color:var(--txt)">${a[0]} ${esc(a[1])}</span><span>${rel(l.at)}</span></div>`; }).join('') || '<div class="mut small">Rien pour l\'instant.</div>'}</div>`;
+
+  const again = () => { openStation(id); if (S.view === 'stations') findStations(); };
+  $('dx').onclick = closeDrawer;
+  $('drawer').onclick = async (e) => {
+    const su = e.target.closest('[data-susp]'), rv = e.target.closest('[data-rev]');
+    if (su) {
+      const on = su.dataset.on === '1';
+      const r = await ask(on ? { title: 'Mettre ce compte en pause ?', body: 'Le gérant ne pourra plus modifier sa station tant que tu ne l\'as pas réactivé. Rien n\'est supprimé.', ok: '⏸ Mettre en pause', tone: 'warn', input: { ph: 'Raison (facultatif, pour toi)', max: 200 } }
+        : { title: 'Réactiver ce compte ?', body: 'Le gérant pourra à nouveau gérer sa station.', ok: '▶ Réactiver', tone: 'ok' });
+      if (!r.ok) return; try { toast(await rpc('adm_suspend', { p_user: su.dataset.susp, p_suspend: on, p_note: r.value || null })); again(); } catch (er) { fail(er); }
+    }
+    if (rv) {
+      const r = await ask({ title: 'Retirer l\'accès ?', body: `<b>${esc(rv.dataset.mail)}</b> ne pourra plus gérer cette station. Si personne d'autre n'y est, elle repasse « pas encore partenaire ». Cette action est définitive pour ce compte.`, ok: 'Retirer l\'accès', danger: true });
+      if (!r.ok) return; try { toast(await rpc('adm_revoke', { p_user: rv.dataset.rev })); again(); } catch (er) { fail(er); }
+    }
+  };
+  if ($('dcopy')) $('dcopy').onclick = () => copyInvite(s.name, d.code.code);
+  $('dnew').onclick = async () => {
+    const r = await ask({ title: d.code ? 'Créer un nouveau code ?' : 'Créer un code ?', body: d.code ? 'L\'ancien code libre sera annulé. Le nouveau est valable 30 jours.' : 'Un code valable 30 jours sera créé pour cette station.', ok: 'Créer' });
+    if (!r.ok) return; try { await rpc('adm_code', { p_station: id, p_days: 30 }); toast('Nouveau code créé ✅'); again(); } catch (er) { fail(er); }
+  };
+  $('dsend').onclick = async () => {
+    const t = $('dmsg').value.trim(); if (!t) return toast('Écris un message.');
+    const r = await ask({ title: 'Envoyer ce message ?', body: `À la station <b>${esc(s.name)}</b> :<div class="msg">${esc(t)}</div>`, ok: 'Envoyer' });
+    if (!r.ok) return; try { toast(await rpc('adm_send', { p_station: id, p_body: t })); again(); } catch (er) { fail(er); }
+  };
+  $('dsave').onclick = async () => {
+    const r = await ask({ title: 'Enregistrer la note ?', body: 'Elle reste privée, visible par toi seul.', ok: 'Enregistrer' });
+    if (!r.ok) return; try { toast(await rpc('adm_note', { p_station: id, p_note: $('dnote').value })); } catch (er) { fail(er); }
+  };
+}
+
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') showAuth('login'); });
+route();
+</script>
+</body>
+</html>
